@@ -178,7 +178,7 @@ class LoggingMiddleware(object):
         urlconf = getattr(request, "urlconf", None)
 
         try:
-            route_match = resolve(request.path, urlconf=urlconf)
+            route_match = resolve(request.path_info, urlconf=urlconf)
         except Resolver404:
             return False, None
 

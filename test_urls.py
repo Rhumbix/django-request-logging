@@ -31,6 +31,11 @@ def view_func(request):
     return HttpResponse(status=200, body="view_func with no logging")
 
 
+@no_logging(log_body=False)
+def no_body(request):
+    return HttpResponse(status=200)
+
+
 @no_logging("Custom message")
 def view_msg(request):
     return HttpResponse(status=200, body="view_msg with no logging with a custom reason why")
@@ -68,6 +73,7 @@ urlpatterns = [
     url(r"^somewhere$", general_resource),
     url(r"^test_class$", TestView.as_view()),
     url(r"^test_func$", view_func),
+    url(r"^no_body$", no_body),
     url(r"^test_msg$", view_msg),
     url(r"^dont_log_empty_response_body$", dont_log_empty_response_body),
     url(r"^dont_log_silent$", dont_log_silent),
