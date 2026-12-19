@@ -9,6 +9,8 @@ from django.conf import settings
 from django.test import RequestFactory, override_settings
 from django.http import HttpResponse, StreamingHttpResponse
 
+settings.configure()
+
 import request_logging
 from request_logging.middleware import (
     LoggingMiddleware,
@@ -19,8 +21,6 @@ from request_logging.middleware import (
     DEFAULT_HTTP_4XX_LOG_LEVEL,
     IS_DJANGO_VERSION_GTE_3_2_0,
 )
-
-settings.configure()
 
 
 class BaseLogTestCase(unittest.TestCase):
@@ -489,6 +489,13 @@ class DecoratorTestCase(BaseLogTestCase):
         self._assert_not_logged(mock_log, body)
         self._assert_not_logged(mock_log, NO_LOGGING_MSG)
         self._assert_logged(mock_log, "Empty response body")
+
+    def test_no_logging_with_script_prefix(self, mock_log):
+        body = u"hidden request body"
+        request = self.factory.post("/no_body", data={"file": body}, SCRIPT_NAME="/example")
+        self.middleware.process_request(request, None, request.body)
+        self._assert_not_logged(mock_log, body)
+        self._assert_logged(mock_log, "POST /example/no_body")
 
     def test_no_logging_alternate_urlconf(self, mock_log):
         body = u"some super secret body"
